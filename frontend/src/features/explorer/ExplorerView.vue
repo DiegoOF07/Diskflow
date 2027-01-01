@@ -4,6 +4,7 @@ import { useBackend } from '../../backend/inject'
 import AppIcon from '../../components/AppIcon.vue'
 import { onMenuKey } from '../../components/menuKeys'
 import type { Hit, Node, RootInfo, SortKey } from '../../backend/types'
+import EntryIcon from '../audit/EntryIcon.vue'
 import { previousIndexNote } from '../home/status'
 import { progressFacts } from './facts'
 import { formatAgo, formatBytes, formatCount, formatDate, formatPercent } from './format'
@@ -51,8 +52,6 @@ watch(current, () => (hovered.value = null))
 const share = (diskSize: number) => (current.value?.diskSize ? diskSize / current.value.diskSize : 0)
 const logicalCol = computed(() => showLogical(current.value))
 const estimated = computed(() => !!trail.value[0] && isEstimated(trail.value[0]))
-
-const kindIcon = (n: Node) => (n.kind === 'dir' ? 'folder' : n.kind === 'file' ? 'file' : 'link')
 
 const ariaSort = (key: SortKey) =>
   sort.value.key !== key ? 'none' : sort.value.desc ? 'descending' : 'ascending'
@@ -264,7 +263,7 @@ onBeforeUnmount(() => {
             @click="pick(h)"
             @keydown="onRowKey($event, () => pick(h))"
           >
-            <td class="name"><AppIcon :name="kindIcon(h)" class="kind" />{{ h.name }}</td>
+            <td class="name"><EntryIcon :node="h" class="kind" />{{ h.name }}</td>
             <td class="dir" :title="h.dir">{{ h.dir }}</td>
             <td class="num">{{ formatBytes(h.diskSize) }}</td>
           </tr>
@@ -316,7 +315,7 @@ onBeforeUnmount(() => {
                 @click="pick(h)"
                 @keydown="onRowKey($event, () => pick(h))"
               >
-                <td class="name"><AppIcon :name="kindIcon(h)" class="kind" />{{ h.name }}</td>
+                <td class="name"><EntryIcon :node="h" class="kind" />{{ h.name }}</td>
                 <td class="dir" :title="h.dir">{{ h.dir }}</td>
                 <td>{{ unreadableReason(h.err) }}</td>
               </tr>
@@ -361,9 +360,9 @@ onBeforeUnmount(() => {
             >
               <td class="name">
                 <button v-if="n.kind === 'dir'" type="button" class="entry" tabindex="-1" @click="ex.open(n)">
-                  <AppIcon name="folder" class="kind" />{{ n.name }}
+                  <EntryIcon :node="n" class="kind" />{{ n.name }}
                 </button>
-                <span v-else class="entry"><AppIcon :name="kindIcon(n)" class="kind" />{{ n.name }}</span>
+                <span v-else class="entry"><EntryIcon :node="n" class="kind" />{{ n.name }}</span>
                 <span v-if="n.err" class="badge problem" :title="unreadableReason(n.err)">sin acceso</span>
                 <span
                   v-for="label in flagLabels(n.flags)"

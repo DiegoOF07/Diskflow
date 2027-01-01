@@ -4,6 +4,34 @@ export type Kind = 'file' | 'dir' | 'link' | 'other'
 /** Why an entry's on-disk size differs from its logical size (bitmask, model.Flags). */
 export const Flag = { Sparse: 1, Compressed: 2, Cloud: 4 } as const
 
+/** What an entry holds, by its extension (constants of internal/engine/audit). */
+export type Category =
+  | 'folder'
+  | 'virtual-disk'
+  | 'disk-image'
+  | 'archive'
+  | 'video'
+  | 'image'
+  | 'audio'
+  | 'document'
+  | 'code'
+  | 'data'
+  | 'executable'
+  | 'other'
+
+/** One fact of the index that points to a known item (model.Signal). */
+export interface Signal {
+  kind: 'name' | 'ext' | 'location' | 'child' | 'sibling'
+  value: string
+}
+
+/** Which item of the audit catalog an entry is, and why (model.Known). */
+export interface Known {
+  id: string
+  confident: boolean // false when the evidence is a single weak signal
+  signals: readonly Signal[]
+}
+
 export interface Node {
   id: number
   name: string
@@ -14,6 +42,8 @@ export interface Node {
   files: number // files in the subtree (1 for a file)
   modified: number // unix seconds; 0 if unknown
   err?: string
+  category: Category
+  known?: Known // set when the audit catalog recognizes it
 }
 
 export type SortKey = 'size' | 'name' | 'modified'

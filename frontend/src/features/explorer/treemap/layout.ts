@@ -42,6 +42,7 @@ export function groupOthers(children: readonly Node[], parent: Pick<Node, 'size'
       flags: 0,
       files: otherFiles,
       modified: 0,
+      category: 'other',
     })
   }
   return kept
