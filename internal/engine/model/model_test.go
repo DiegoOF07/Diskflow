@@ -19,3 +19,14 @@ func TestKindString(t *testing.T) {
 		}
 	}
 }
+
+func TestParseKindRoundTrips(t *testing.T) {
+	for _, k := range []Kind{KindFile, KindDir, KindLink, KindOther} {
+		if got := ParseKind(k.String()); got != k {
+			t.Errorf("ParseKind(%q) = %v, want %v", k.String(), got, k)
+		}
+	}
+	if got := ParseKind("bogus"); got != KindOther {
+		t.Errorf("ParseKind(bogus) = %v, want KindOther", got)
+	}
+}
