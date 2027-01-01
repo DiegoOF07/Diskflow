@@ -24,6 +24,16 @@ func (k Kind) String() string {
 	}
 }
 
+// ParseKind is the inverse of Kind.String; unknown names are KindOther.
+func ParseKind(s string) Kind {
+	for _, k := range []Kind{KindFile, KindDir, KindLink} {
+		if k.String() == s {
+			return k
+		}
+	}
+	return KindOther
+}
+
 // Flags explain why an entry's on-disk size differs from its logical size.
 // A directory carries the union of the flags found in its subtree.
 type Flags uint8
@@ -73,6 +83,22 @@ type Node struct {
 	Files    int64  `json:"files"`    // files in the subtree (1 for a file)
 	Modified int64  `json:"modified"` // unix seconds; 0 if unknown
 	Err      string `json:"err,omitempty"`
+	Category string `json:"category"`        // see package audit; filled when read, not stored
+	Known    *Known `json:"known,omitempty"` // set when the audit catalog recognizes it
+}
+
+// Signal is one fact of the index that points to a known item, as the UI shows
+// it as evidence: the name or extension, or the stretch of the real path.
+type Signal struct {
+	Kind  string `json:"kind"` // name, ext, location, child or sibling
+	Value string `json:"value"`
+}
+
+// Known says which item of the audit catalog an entry is, and why.
+type Known struct {
+	ID        string   `json:"id"`        // stable; the UI keys its texts by it
+	Confident bool     `json:"confident"` // false when the evidence is a single weak signal
+	Signals   []Signal `json:"signals"`
 }
 
 // Orders of a children listing.

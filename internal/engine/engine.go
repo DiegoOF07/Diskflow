@@ -228,7 +228,9 @@ func (e *Engine) Root(root string) (model.Node, error) {
 	if err != nil {
 		return model.Node{}, err
 	}
-	return e.st.Root(context.Background(), id)
+	n, err := e.st.Root(context.Background(), id)
+	annotate(&n, "")
+	return n, err
 }
 
 // Children returns up to limit children of parentID in the active index of root, biggest first.
@@ -237,7 +239,7 @@ func (e *Engine) Children(root string, parentID int64, limit int) ([]model.Node,
 	if err != nil {
 		return nil, err
 	}
-	return e.st.Children(context.Background(), id, parentID, limit)
+	return withCategories(e.st.Children(context.Background(), id, parentID, limit))
 }
 
 // ListChildren returns one page of parentID's children in the active index of root.
@@ -246,7 +248,20 @@ func (e *Engine) ListChildren(root string, parentID int64, q model.ListQuery) (m
 	if err != nil {
 		return model.Page{}, err
 	}
-	return e.st.ListChildren(context.Background(), id, parentID, q)
+	ctx := context.Background()
+	page, err := e.st.ListChildren(ctx, id, parentID, q)
+	if err != nil {
+		return model.Page{}, err
+	}
+	names, err := e.st.Path(ctx, id, parentID) // resolved once for the whole page
+	if err != nil {
+		return model.Page{}, err
+	}
+	dir := filepath.Join(names...)
+	for i := range page.Items {
+		annotate(&page.Items[i], dir)
+	}
+	return page, nil
 }
 
 // TopDirs returns the biggest directories in the active index of root.
@@ -255,7 +270,7 @@ func (e *Engine) TopDirs(root string, limit int) ([]model.Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	return e.st.TopDirs(context.Background(), id, limit)
+	return withCategories(e.st.TopDirs(context.Background(), id, limit))
 }
 
 // Path returns the absolute path of entry id in the active index of root.
@@ -318,6 +333,7 @@ func (e *Engine) withDirs(ctx context.Context, scanID int64, res model.SearchRes
 			dirs[h.ParentID] = dir
 		}
 		res.Hits[i].Dir = dir
+		annotate(&res.Hits[i].Node, dir)
 	}
 	return res, nil
 }
@@ -349,7 +365,7 @@ func (e *Engine) Trail(root string, id int64) ([]model.Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	return e.st.Trail(context.Background(), scanID, id)
+	return withCategories(e.st.Trail(context.Background(), scanID, id))
 }
 
 func (e *Engine) activeScan(root string) (int64, error) {
