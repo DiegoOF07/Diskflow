@@ -7,6 +7,8 @@
 
 DiskFlow es un auditor visual de almacenamiento para espacios de trabajo de desarrollo. Eliges una carpeta y muestra en qué se va el espacio (proyectos, dependencias, artefactos de compilación) con un treemap y una tabla ordenable, **sin modificar nunca tus archivos**.
 
+La historia del proyecto, sus decisiones de diseño y sus mediciones están en la [página del proyecto](https://www.diegofloresdev.com/proyectos/diskflow) en mi portafolio.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/explorer-dark.png">
   <img src="docs/images/explorer-light.png" alt="El explorador: el treemap de una carpeta de proyectos junto a su tabla, ordenada por tamaño en disco">

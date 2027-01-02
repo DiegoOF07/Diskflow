@@ -7,6 +7,8 @@
 
 DiskFlow is a visual storage auditor for development workspaces. Point it at a folder and it shows where the space goes (projects, dependencies, build artifacts) through a treemap and a sortable table, **without ever modifying your files**.
 
+The story behind it, its design decisions and measurements are on the [project page](https://www.diegofloresdev.com/en/projects/diskflow) in my portfolio.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/explorer-dark.png">
   <img src="docs/images/explorer-light.png" alt="The explorer: a treemap of a projects folder next to its table, sorted by size on disk">
