@@ -12,6 +12,7 @@ const n = (id: number, size: number, files = 1, diskSize = size): Node => ({
   flags: 0,
   files,
   modified: 0,
+  category: 'folder',
 })
 const parent = (diskSize: number, size = diskSize) => ({ size, diskSize })
 const ids = (nodes: Node[]) => nodes.map((x) => x.id)

@@ -214,6 +214,7 @@ export const dir = (id: number, name: string, size = 0, diskSize = size, flags =
   flags,
   files: 0,
   modified: 0,
+  category: 'folder',
 })
 export const file = (id: number, name: string, size = 0, diskSize = size, flags = 0): Node => ({
   id,
@@ -224,6 +225,7 @@ export const file = (id: number, name: string, size = 0, diskSize = size, flags 
   flags,
   files: 1,
   modified: 0,
+  category: 'other', // Go decides it from the name; a test that needs another one sets it
 })
 
 const baseName = (path: string) => path.split(/[\\/]/).filter(Boolean).at(-1) ?? path
